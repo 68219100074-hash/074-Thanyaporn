@@ -58,7 +58,7 @@ doctor = st.selectbox(
 
 booking_date = st.date_input(
     "เลือกวันที่ต้องการจอง",
-    min_value=date.today()
+    min_value = date.today()
 )
 
 booking_time = st.selectbox(
