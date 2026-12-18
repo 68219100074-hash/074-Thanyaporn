@@ -3,7 +3,7 @@ import streamlit as st
 #ตั้งค่าเว็บไซต์
 st.set_page_config(
     page_title="โปรแกรมจองคลินิก",
-    page_icon="🏥"
+    page_icon="🏥",
     layout="centered"
 )
 
