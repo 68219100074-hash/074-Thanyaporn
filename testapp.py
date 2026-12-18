@@ -1,13 +1,19 @@
-import streamlit as st
 
-#ตั้งค่าเว็บไซต์
+import streamlit as st
+from datetime import date
+
+# ตั้งค่าเว็บไซต์
 st.set_page_config(
     page_title="โปรแกรมจองคลินิก",
     page_icon="🏥",
     layout="centered"
 )
 
-#ข้อมูลคลินิกราคา
+# ชื่อเว็บไซต์
+st.title("🏥 โปรแกรมจองคลินิกออนไลน์")
+st.write("ระบบจองคิวพบแพทย์ออนไลน์")
+
+# ข้อมูลคลินิกและราคา
 clinics = {
     "คลินิกทั่วไป": 200,
     "คลินิกทันตกรรม": 500,
@@ -20,7 +26,7 @@ if "bookings" not in st.session_state:
 
 st.divider()
 
-#แสดงประเภทคลินิก
+# แสดงประเภทคลินิก
 st.subheader("🏥 ประเภทคลินิก")
 
 col1, col2, col3 = st.columns(3)
@@ -58,13 +64,15 @@ doctor = st.selectbox(
 
 booking_date = st.date_input(
     "เลือกวันที่ต้องการจอง",
-    min_value = date.today()
+    min_value=date.today()
 )
 
 booking_time = st.selectbox(
     "เลือกเวลาจองคิว",
-    ["09:00", "10:00", "11:00",
-     "13:00", "14:00", "15:00", "16:00"]
+    [
+        "09:00", "10:00", "11:00",
+        "13:00", "14:00", "15:00", "16:00"
+    ]
 )
 
 # คำนวณค่าบริการ
@@ -72,6 +80,7 @@ price = clinics[clinic]
 
 st.divider()
 
+# สรุปค่าบริการ
 st.subheader("💰 สรุปค่าบริการ")
 st.write("ประเภทคลินิก:", clinic)
 st.write("ค่าบริการ:", price, "บาท")
@@ -96,11 +105,16 @@ if st.button("ยืนยันการจองคิว", use_container_widt
         )
 
         if booked:
-            st.error("เวลานี้มีผู้จองแล้ว กรุณาเลือกเวลาใหม่")
+            st.error(
+                "เวลานี้มีผู้จองแล้ว กรุณาเลือกเวลาใหม่"
+            )
 
         else:
             booking = {
-                "รหัส": len(st.session_state.bookings) + 1,
+                "รหัส": max(
+                    [b["รหัส"] for b in st.session_state.bookings],
+                    default=0
+                ) + 1,
                 "ชื่อ": name,
                 "เบอร์โทร": phone,
                 "คลินิก": clinic,
@@ -115,6 +129,7 @@ if st.button("ยืนยันการจองคิว", use_container_widt
             st.success("จองคิวสำเร็จเรียบร้อยแล้ว!")
 
             st.subheader("📋 รายละเอียดการจอง")
+            st.write("รหัสการจอง:", booking["รหัส"])
             st.write("ชื่อผู้จอง:", name)
             st.write("เบอร์โทรศัพท์:", phone)
             st.write("คลินิก:", clinic)
@@ -131,7 +146,11 @@ st.subheader("🔍 ตรวจสอบรายการจอง")
 if st.session_state.bookings:
 
     for b in st.session_state.bookings:
-        with st.expander(f"การจองหมายเลข {b['รหัส']} - {b['ชื่อ']}"):
+        with st.expander(
+            f"การจองหมายเลข {b['รหัส']} - {b['ชื่อ']}"
+        ):
+            st.write("ชื่อ:", b["ชื่อ"])
+            st.write("เบอร์โทร:", b["เบอร์โทร"])
             st.write("คลินิก:", b["คลินิก"])
             st.write("แพทย์:", b["แพทย์"])
             st.write("วันที่:", b["วันที่"])
@@ -153,6 +172,7 @@ if st.session_state.bookings:
     )
 
     if st.button("ยืนยันยกเลิกการจอง"):
+
         st.session_state.bookings = [
             b for b in st.session_state.bookings
             if b["รหัส"] != cancel_id
@@ -168,9 +188,12 @@ st.divider()
 
 # ประโยชน์ของโปรแกรม
 st.subheader("⭐ ประโยชน์ของโปรแกรม")
+
 st.write("1. ผู้ป่วยจองคิวได้สะดวกและประหยัดเวลา")
 st.write("2. แพทย์สามารถจัดตารางเวลาตรวจได้")
 st.write("3. พนักงานลดเวลาในการรับจองคิว")
 st.write("4. เจ้าของคลินิกจัดการระบบนัดหมายได้ง่าย")
+
+st.divider()
 
 st.caption("โปรแกรมจองคลินิกออนไลน์")
